@@ -103,6 +103,7 @@ async function handleSpreadBet(interaction: ChatInputCommandInteraction) {
     secretDescription,
     BetTypes.SPREAD,
     undefined, // this sucks, why isn't this cool like python
+    undefined,
     spread,
   );
 

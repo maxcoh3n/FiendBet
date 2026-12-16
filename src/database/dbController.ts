@@ -119,7 +119,7 @@ export function createBet(
     throw new Error("Moneyline value must be provided for moneyline bets");
   }
 
-  if (type === BetTypes.SPREAD && !spread) {
+  if (type === BetTypes.SPREAD && spread === undefined) {
     throw new Error("Spread value must be provided for spread bets");
   }
 
