@@ -29,7 +29,7 @@ export function betToString(bet: Bet): string {
     }${
       bet.type == BetTypes.SPREAD
         ? "**Spread:** " +
-          (bet.spread && bet.spread > 0 ? "+" + bet.spread : bet.spread)
+          bet.spread
         : ""
     } ${bet.isOpen ? "" : "| Closed 🔒"}`
   );
