@@ -14,6 +14,8 @@ import {
   getUnsettledBetsByUser,
 } from "../database/dbController";
 
+const MAX_MESSAGE_BYTES = 2000;
+
 export default async function HandleBets(
   interaction: ChatInputCommandInteraction,
 ) {
@@ -32,15 +34,16 @@ export default async function HandleBets(
       return;
     }
 
-    const betList = unsettledBets
+    const betMessages = unsettledBets
       .map(
         (bet) =>
           betToString(bet) + "\n" + formatFiendWagersForUser(bet.id, userId),
-      )
-      .join("\n");
+      );
 
-    await interaction.reply(
-      `${UnsettledBetsMsg} for ${username}:\n${betList}${AllBetsFooterMessage}`,
+    await replyWithBetMessages(
+      interaction,
+      `${UnsettledBetsMsg} for ${username}:\n`,
+      betMessages,
     );
   } else {
     const unsettledBets = getUnsettledBets();
@@ -50,14 +53,55 @@ export default async function HandleBets(
       return;
     }
 
-    const betList = unsettledBets
-      .map((bet) => betToString(bet) + "\n" + formatFiendWagers(bet.id))
-      .join("\n");
+    const betMessages = unsettledBets.map(
+      (bet) => betToString(bet) + "\n" + formatFiendWagers(bet.id),
+    );
 
-    await interaction.reply(
-      `${UnsettledBetsMsg}:\n${betList}${AllBetsFooterMessage}`,
+    await replyWithBetMessages(
+      interaction,
+      `${UnsettledBetsMsg}:\n`,
+      betMessages,
     );
   }
+}
+
+async function replyWithBetMessages(
+  interaction: ChatInputCommandInteraction,
+  header: string,
+  betMessages: string[],
+): Promise<void> {
+  const messages: string[] = [];
+  let currentBets: string[] = [];
+
+  for (const betMessage of betMessages) {
+    if (
+      Buffer.byteLength(formatBetMessage(header, [betMessage]), "utf8") >
+      MAX_MESSAGE_BYTES
+    ) {
+      throw new Error("A single bet exceeds Discord's 2000-byte message limit.");
+    }
+
+    const candidate = formatBetMessage(header, [...currentBets, betMessage]);
+
+    if (Buffer.byteLength(candidate, "utf8") <= MAX_MESSAGE_BYTES) {
+      currentBets.push(betMessage);
+      continue;
+    }
+
+    messages.push(formatBetMessage(header, currentBets));
+    currentBets = [betMessage];
+  }
+
+  messages.push(formatBetMessage(header, currentBets));
+  await interaction.reply(messages[0]);
+
+  for (const message of messages.slice(1)) {
+    await interaction.followUp(message);
+  }
+}
+
+function formatBetMessage(header: string, betMessages: string[]): string {
+  return `${header}${betMessages.join("\n")}${AllBetsFooterMessage}`;
 }
 
 function formatFiendWagers(betId: number): string {
