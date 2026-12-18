@@ -20,6 +20,7 @@ export default async function HandleBets(
   interaction: ChatInputCommandInteraction,
 ) {
   const userOption = interaction.options.getUser("user");
+  const descriptionSearch = interaction.options.getString("description_search");
 
   if (userOption) {
     const userId = userOption.id;
@@ -27,10 +28,17 @@ export default async function HandleBets(
     const username = fiend
       ? fiend.name
       : await getServerNickname(userOption, interaction);
-    const unsettledBets = getUnsettledBetsByUser(userId);
+    let unsettledBets = getUnsettledBetsByUser(userId);
+    if (descriptionSearch !== null) {
+      unsettledBets = filterBetsByDescription(unsettledBets, descriptionSearch);
+    }
 
     if (unsettledBets.length === 0) {
-      await interaction.reply(`No unsettled bets found for ${username}.`);
+      await interaction.reply(
+        descriptionSearch !== null
+          ? `No unsettled bets found for ${username} with description containing ${descriptionSearch}`
+          : `No unsettled bets found for ${username}.`,
+      );
       return;
     }
 
@@ -46,10 +54,17 @@ export default async function HandleBets(
       betMessages,
     );
   } else {
-    const unsettledBets = getUnsettledBets();
+    let unsettledBets = getUnsettledBets();
+    if (descriptionSearch !== null) {
+      unsettledBets = filterBetsByDescription(unsettledBets, descriptionSearch);
+    }
 
     if (unsettledBets.length === 0) {
-      await interaction.reply("There are no unsettled bets at the moment.");
+      await interaction.reply(
+        descriptionSearch !== null
+          ? `No unsettled bets found with description containing ${descriptionSearch}`
+          : "There are no unsettled bets at the moment.",
+      );
       return;
     }
 
@@ -63,6 +78,16 @@ export default async function HandleBets(
       betMessages,
     );
   }
+}
+
+function filterBetsByDescription<T extends { description: string }>(
+  bets: T[],
+  search: string,
+): T[] {
+  const normalizedSearch = search.toLowerCase();
+  return bets.filter((bet) =>
+    bet.description.toLowerCase().includes(normalizedSearch),
+  );
 }
 
 async function replyWithBetMessages(

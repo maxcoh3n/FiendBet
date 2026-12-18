@@ -16,6 +16,14 @@ export const commands = [
         .setName("user")
         .setDescription("The user to view bets for (optional)")
         .setRequired(false),
+    )
+    .addStringOption((option) =>
+      option
+        .setName("description")
+        .setDescription(
+          "Substring to search for in bet descriptions (optional)",
+        )
+        .setRequired(false),
     ),
   new SlashCommandBuilder()
     .setName("balance")
