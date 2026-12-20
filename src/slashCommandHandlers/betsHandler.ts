@@ -42,15 +42,16 @@ export default async function HandleBets(
       return;
     }
 
-    const betMessages = unsettledBets
-      .map(
-        (bet) =>
-          betToString(bet) + "\n" + formatFiendWagersForUser(bet.id, userId),
-      );
+    const betMessages = unsettledBets.map(
+      (bet) =>
+        betToString(bet) + "\n" + formatFiendWagersForUser(bet.id, userId),
+    );
 
     await replyWithBetMessages(
       interaction,
-      `${UnsettledBetsMsg} for ${username}:\n`,
+      descriptionSearch !== null
+        ? `${UnsettledBetsMsg} for ${username} containing string ${descriptionSearch}:\n`
+        : `${UnsettledBetsMsg} for ${username}:\n`,
       betMessages,
     );
   } else {
@@ -74,7 +75,9 @@ export default async function HandleBets(
 
     await replyWithBetMessages(
       interaction,
-      `${UnsettledBetsMsg}:\n`,
+      descriptionSearch !== null
+        ? `${UnsettledBetsMsg} containing ${descriptionSearch}:\n`
+        : `${UnsettledBetsMsg}:\n`,
       betMessages,
     );
   }
@@ -103,7 +106,9 @@ async function replyWithBetMessages(
       Buffer.byteLength(formatBetMessage(header, [betMessage]), "utf8") >
       MAX_MESSAGE_BYTES
     ) {
-      throw new Error("A single bet exceeds Discord's 2000-byte message limit.");
+      throw new Error(
+        "A single bet exceeds Discord's 2000-byte message limit.",
+      );
     }
 
     const candidate = formatBetMessage(header, [...currentBets, betMessage]);
