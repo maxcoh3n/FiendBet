@@ -20,7 +20,7 @@ export default async function HandleBets(
   interaction: ChatInputCommandInteraction,
 ) {
   const userOption = interaction.options.getUser("user");
-  const descriptionSearch = interaction.options.getString("description_search");
+  const descriptionSearch = interaction.options.getString("description");
 
   if (userOption) {
     const userId = userOption.id;
